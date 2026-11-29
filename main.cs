@@ -21,6 +21,7 @@ namespace TownOfHostY;
 [BepInIncompatibility("jp.ykundesu.supernewroles")]
 [BepInIncompatibility("com.emptybottle.townofhost")]
 [BepInIncompatibility("com.AsumuAkaguma.townofhostfore")]
+[BepInIncompatibility("com.kymario.townofhost-k")]
 [BepInProcess("Among Us.exe")]
 public class Main : BasePlugin
 {
@@ -52,15 +53,15 @@ public class Main : BasePlugin
     // ==========
     //Sorry for many Japanese comments.
     public const string PluginGuid = "com.yumenopai.townofhosty";
-    public const string PluginVersion = "2026.9.5";
+    public const string PluginVersion = "2026.11.15";
     // サポートされている最低のAmongUsバージョン
-    public static readonly string LowestSupportedVersion = "2026.8.18";
+    public static readonly string LowestSupportedVersion = "2026.9.29";
     // このバージョンのみで公開ルームを無効にする場合
     public static readonly bool IsPublicAvailableOnThisVersion = false;
     // プレリリースかどうか
     public static bool IsPrerelease { get; } = true;
     public const string PluginSubVersion = "β";
-    public const string PluginVersionName = "StreamerDebug";
+    public const string PluginVersionName = "";
 
     public Harmony Harmony { get; } = new Harmony(PluginGuid);
     public static Version version = Version.Parse(PluginVersion);
@@ -75,8 +76,6 @@ public class Main : BasePlugin
     //Client Options
     public static ConfigEntry<string> HideName { get; private set; }
     public static ConfigEntry<string> HideColor { get; private set; }
-    public static ConfigEntry<bool> ForceJapanese { get; private set; }
-    public static ConfigEntry<bool> JapaneseRoleName { get; private set; }
     public static ConfigEntry<bool> IsMuteLobbyBGM { get; private set; }
     public static ConfigEntry<float> MessageWait { get; private set; }
     public static ConfigEntry<bool> KillFlashAfterDeadByHost { get; private set; }
@@ -132,8 +131,8 @@ public class Main : BasePlugin
     public static bool IsValentine = DateTime.Now.Month == 13 && DateTime.Now.Day is 9 or 10 or 11 or 12 or 13 or 14 or 15;
     public static bool IsWhiteDay = DateTime.Now.Month == 13 && (DateTime.Now.Day >= 13 && DateTime.Now.Day <= 16);
     public static bool IsAprilFool = DateTime.Now.Month == 13 && DateTime.Now.Day == 1;
-    public static bool IsHalloween = (DateTime.Now.Month == 13 && DateTime.Now.Day >= 26) || (DateTime.Now.Month == 11 && DateTime.Now.Day <= 4);
-    public static bool IsInitialRelease = DateTime.Now.Month == 13 && DateTime.Now.Day >= 1 && DateTime.Now.Day <= 10;
+    public static bool IsHalloween = DateTime.Now.Month == 11 && DateTime.Now.Day <= 8;
+    public static bool IsInitialRelease = DateTime.Now.Month == 11 && DateTime.Now.Day >= 1 && DateTime.Now.Day <= 8;
     public static bool IsChristmas = DateTime.Now.Month == 13 && DateTime.Now.Day <= 25;
 
     public static IEnumerable<PlayerControl> AllPlayerControls => PlayerControl.AllPlayerControls.ToArray().Where(p => p != null);
@@ -150,8 +149,6 @@ public class Main : BasePlugin
         //Client Options
         HideName = Config.Bind("Client Options", "Hide Game Code Name", "TOH_Y");
         HideColor = Config.Bind("Client Options", "Hide Game Code Color", $"{ModColor}");
-        ForceJapanese = Config.Bind("Client Options", "Force Japanese", false);
-        JapaneseRoleName = Config.Bind("Client Options", "Japanese Role Name", true);
         IsMuteLobbyBGM = Config.Bind("Client Options", "Mute Lobby BGM", false);
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
 

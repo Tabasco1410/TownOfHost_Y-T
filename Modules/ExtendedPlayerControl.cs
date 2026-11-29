@@ -550,6 +550,14 @@ static class ExtendedPlayerControl
         AmongUsClient.Instance.FinishRpcImmediately(messageWriter);
         Utils.NotifyRoles();
     }
+    public static void RpcMurderPlayerToClients(this PlayerControl target)
+    {
+        if (target == null) return;
+        MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(target.NetId, (byte)RpcCalls.MurderPlayer, SendOption.None, -1);
+        writer.WriteNetObject(target);
+        writer.Write((int)SucceededFlags);
+        AmongUsClient.Instance.FinishRpcImmediately(writer);
+    }
     public static void RpcProtectedMurderPlayer(this PlayerControl killer, PlayerControl target = null)
     {
         //killerが死んでいる場合は実行しない

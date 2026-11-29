@@ -526,7 +526,7 @@ public static class Utils
         string RoleInfoTitle = $"{ColorString(GetRoleColor(myRole), RoleInfoTitleString)}";
 
         var roleString = $"<size=85%>{GetString(roleName)}</size>".Color(GetRoleColor(myRole).ToReadableColor());
-        var roleInfoString = $"{roleInfoLong}</line-height></size>";
+        var roleInfoString = $"\n{roleInfoLong}</line-height></size>";
         sb.Append(roleString).Append(formatTag).Append(roleInfoString);
 
         SendMessageAutoSplitAndClearSB(PlayerId, sb, RoleInfoTitle, formatTag);
@@ -701,7 +701,7 @@ public static class Utils
                 formatTag = "<size=70%><line-height=1.6pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
-                    .Append(formatTag).Append(infoLongText);
+                    .Append(formatTag).Append('\n').Append(infoLongText);
                 SendMessageAutoSplitAndClearSB(PlayerId, sb, "", formatTag);
 
                 //setting
@@ -878,7 +878,10 @@ public static class Utils
                 ShowChildrenSettings(opt, ref sb);
                 sb.Append("</line-height>\n</size>");
             }
-            SendMessageAutoSplitAndClearSB(PlayerId, sb, formatTag: formatTag);
+            if (sb.Length > formatTag.Length)
+            {
+                SendMessageAutoSplitAndClearSB(PlayerId, sb, formatTag: formatTag);
+            }
         }
     }
 
@@ -993,7 +996,10 @@ public static class Utils
                 // 確率＆人数
                 sb.AppendFormat(" x{0}{1}\n", role.GetCount(), roleAssignRandomMode ? $"<size=65%> ({role.GetChance()}%)</size>" : "");
             }
-            SendMessageAutoSplitAndClearSB(PlayerId, sb, string.Empty, formatTag);
+            if (sb.Length > formatTag.Length)
+            {
+                SendMessageAutoSplitAndClearSB(PlayerId, sb, string.Empty, formatTag);
+            }
         }
     }
 
@@ -1055,7 +1061,7 @@ public static class Utils
         sb.Append(formatTag);
         List<byte> cloneRoles = new(PlayerState.AllPlayerStates.Keys);
         foreach (var id in Main.winnerList)
-        {            
+        {
             sb.Append($"★ ".Color(winnerColor)).Append(SummaryTexts(id, true)).Append('\n');
             cloneRoles.Remove(id);
         }
@@ -1088,7 +1094,7 @@ public static class Utils
         else if (role.IsCrewmate()) text = "<color=#7ee6e6>Ⓒ</color>";
         else if (role.IsNeutral()) text = "<color=#ffa500>Ⓝ</color>";
 
-        return sizeTag ? $"<size={sizePer}%>{text}</size>": text;
+        return sizeTag ? $"<size={sizePer}%>{text}</size>" : text;
     }
 
     public static void ShowHelp()
@@ -1614,7 +1620,7 @@ public static class Utils
                     }
 
                     //RealNameを取得 なければ現在の名前をRealNamesに書き込む
-                    string TargetPlayerName = isForMeeting ? target.GetRealName(true): Main.AllPlayerNames[target.PlayerId];
+                    string TargetPlayerName = isForMeeting ? target.GetRealName(true) : Main.AllPlayerNames[target.PlayerId];
 
                     //ターゲットのプレイヤー名の色を書き換えます。
                     TargetPlayerName = TargetPlayerName.ApplyNameColorData(seer, target, isForMeeting);
@@ -1731,6 +1737,15 @@ public static class Utils
             Logger.Info("生存しているインポスター:" + AliveImpostorCount + "人", "CountAliveImpostors");
             Main.AliveImpostorCount = AliveImpostorCount;
             LastImpostor.SetSubRole();
+            if (AmongUsClient.Instance.AmHost)
+            {
+                foreach (var pc in Main.AllAlivePlayerControls)
+                {
+                    if (pc.GetRoleClass() is not BestieWolf) continue;
+                    pc.ResetKillCooldown();
+                    pc.SyncSettings();
+                }
+            }
         }
 
         if (sendLog)
@@ -1780,7 +1795,7 @@ public static class Utils
     public static string CopyLog(string path)
     {
         string t = DateTime.Now.ToString("yyyy-MM-dd_HH.mm.ss");
-        string fileName = $"{path}/TownOfHost-v{Main.PluginVersion}-{t}.log";
+        string fileName = $"{path}/TownOfHostY-v{Main.PluginVersion}-{t}.log";
         FileInfo file = new(@$"{System.Environment.CurrentDirectory}/BepInEx/LogOutput.log");
         var logFile = file.CopyTo(fileName);
 
